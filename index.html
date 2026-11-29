@@ -39,7 +39,7 @@ th{background:#f8fafc}
 </head>
 <body>
 <div class="wrapper">
-<header>
+<div style="display:flex;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap"><a href="index.html" style="text-decoration:none;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;background:#0f766e;color:#fff">1. Solar &amp; Battery Sizing Calculator</a><a href="appliance-wattage.html" style="text-decoration:none;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid #cbd5e1;color:#334155;background:#fff">2. Appliance Wattage &amp; Daily kWh Builder</a></div><header>
 <h1>Off-Grid Solar Panel, Battery &amp; Inverter Sizing Calculator</h1>
 <p>Size your solar array (kW), 400W panel count, battery bank capacity (kWh &amp; Ah), and inverter rating worldwide.</p>
 </header>
@@ -81,7 +81,7 @@ th{background:#f8fafc}
 </div>
 </div>
 <script>
-function setSun(v){document.getElementById('peak_sun_hours').value=v;calculateSolar();}
+function setSun(v){document.getElementById('peak_sun_hours').value=v;const p=new URLSearchParams(window.location.search);if(p.get("kwh"))document.getElementById("daily_energy").value=p.get("kwh");if(p.get("peak"))document.getElementById("peak_load_kw").value=p.get("peak");calculateSolar();}
 function calculateSolar(){
 const d=parseFloat(document.getElementById('daily_energy').value)||0;
 const s=parseFloat(document.getElementById('peak_sun_hours').value)||1;
@@ -101,7 +101,7 @@ document.getElementById('out_batt_ah').textContent=Math.round(bah)+' Ah';
 document.getElementById('out_volt_note').textContent='At '+v+'V DC nominal';
 document.getElementById('out_inverter_kw').textContent=ikw.toFixed(2)+' kW';
 }
-calculateSolar();
+const p=new URLSearchParams(window.location.search);if(p.get("kwh"))document.getElementById("daily_energy").value=p.get("kwh");if(p.get("peak"))document.getElementById("peak_load_kw").value=p.get("peak");calculateSolar();
 </script>
 </body>
 </html>
