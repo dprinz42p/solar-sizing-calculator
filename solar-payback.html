@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar System ROI, Payback Period &amp; Lifetime Savings Calculator</title>
+<meta name="description" content="Calculate how fast your off-grid or hybrid solar installation pays for itself through monthly grid electricity bill savings worldwide.">
+<style>
+:root{--primary:#0f766e;--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#475569;--border:#e2e8f0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px 16px;line-height:1.6}
+.wrapper{max-width:860px;margin:auto}
+nav{display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid #cbd5e1;color:#334155;background:#fff}
+nav a.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+header{text-align:center;margin-bottom:24px}
+header h1{font-size:26px;margin:0 0 8px}
+header p{color:var(--muted);font-size:15px;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);padding:26px;border-radius:12px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(15,23,42,.05)}
+.field{margin-bottom:15px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:15px;box-sizing:border-box;background:#fff}
+.kpi{background:#0f172a;color:#fff;padding:18px;border-radius:10px;margin-bottom:14px}
+.kpi.light{background:#f0fdfa;color:#0f172a;border:1px solid #99f6e4}
+.kpi-lbl{font-size:11px;text-transform:uppercase;color:#5eead4;font-weight:700}
+.kpi.light .kpi-lbl{color:#0f766e}
+.kpi-val{font-size:26px;font-weight:700;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<nav>
+<a href="index.html">1. Solar &amp; Battery Sizing</a>
+<a href="appliance-wattage.html">2. Appliance Wattage Builder</a>
+<a href="solar-payback.html" class="active">3. Solar ROI &amp; Payback</a>
+</nav>
+<header>
+<h1>Solar System ROI &amp; Payback Period Calculator</h1>
+<p>Compare upfront solar installation cost against rising utility or fuel generator expenses.</p>
+</header>
+<div class="grid">
+<div class="card">
+<div class="field"><label for="sym">Currency Symbol</label><select id="sym" onchange="calcROI()"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="A$">A$ AUD</option><option value=""> NGN</option></select></div>
+<div class="field"><label for="sys_cost">Total Solar System Cost (Panels + Inverter + Batteries)</label><input type="number" step="any" id="sys_cost" value="4500" oninput="calcROI()"></div>
+<div class="field"><label for="monthly_bill">Current Monthly Electricity / Generator Fuel Bill</label><input type="number" step="any" id="monthly_bill" value="140" oninput="calcROI()"></div>
+<div class="field"><label for="offset_pct">Solar Bill Offset Percentage (%)</label><input type="number" step="any" id="offset_pct" value="85" oninput="calcROI()"></div>
+<div class="field"><label for="tariff_inc">Annual Utility Tariff Inflation (%)</label><input type="number" step="any" id="tariff_inc" value="6" oninput="calcROI()"></div>
+</div>
+<div class="card">
+<div class="kpi"><div class="kpi-lbl">Estimated Payback Period</div><div class="kpi-val" id="out_payback">3.0 Years</div></div>
+<div class="kpi light"><div class="kpi-lbl">First-Year Electricity Savings</div><div class="kpi-val" id="out_yr1">$1,428</div></div>
+<div class="kpi light"><div class="kpi-lbl">15-Year Cumulative Net Profit</div><div class="kpi-val" id="out_15yr">$28,740</div></div>
+<div class="kpi light"><div class="kpi-lbl">15-Year Return on Investment (ROI)</div><div class="kpi-val" id="out_roi">639%</div></div>
+</div>
+</div>
+</div>
+<script>
+function calcROI(){
+const sym=document.getElementById('sym').value;
+const cost=parseFloat(document.getElementById('sys_cost').value)||0;
+const bill=parseFloat(document.getElementById('monthly_bill').value)||0;
+const offset=(parseFloat(document.getElementById('offset_pct').value)||0)/100;
+const inf=(parseFloat(document.getElementById('tariff_inc').value)||0)/100;
+const yr1=bill*12*offset;
+let cum=0, payback=0, found=false;
+for(let y=1;y<=15;y++){
+const sav=yr1*Math.pow(1+inf,y-1);
+if(!found && cum+sav>=cost){payback=(y-1)+((cost-cum)/sav);found=true;}
+cum+=sav;
+}
+const net=cum-cost;
+const roi=cost>0?(net/cost)*100:0;
+document.getElementById('out_payback').textContent=found?payback.toFixed(1)+' Years':'15+ Years';
+document.getElementById('out_yr1').textContent=sym+Math.round(yr1).toLocaleString();
+document.getElementById('out_15yr').textContent=sym+Math.round(net).toLocaleString();
+document.getElementById('out_roi').textContent=Math.round(roi)+'%';
+}
+calcROI();
+</script>
+</body>
+</html>
