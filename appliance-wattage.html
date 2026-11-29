@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Appliance Wattage, Daily kWh &amp; Electricity Cost Calculator</title>
+<meta name="description" content="Calculate daily kWh energy consumption, peak wattage load, and monthly electricity cost for home appliances, then export directly to our Solar Sizing Calculator.">
+<style>
+:root{--primary:#0f766e;--primary-dark:#115e59;--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#475569;--border:#e2e8f0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px 16px;line-height:1.6}
+.wrapper{max-width:880px;margin:auto}
+nav{display:flex;gap:12px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid #cbd5e1;color:#334155;background:#fff}
+nav a.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+header{text-align:center;margin-bottom:24px}
+header h1{font-size:26px;margin:0 0 8px}
+header p{color:var(--muted);font-size:15px;margin:0}
+.card{background:var(--card);padding:24px;border-radius:12px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(15,23,42,.05);margin-bottom:20px}
+.rate-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+input,select{padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left}
+th{background:#f8fafc;font-size:12px;text-transform:uppercase;color:var(--muted)}
+.num{width:76px}
+.btn{background:var(--primary);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-sec{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+@media(max-width:680px){.kpi-row{grid-template-columns:1fr}}
+.kpi{background:#0f172a;color:#fff;padding:16px;border-radius:10px}
+.kpi-lbl{font-size:11px;text-transform:uppercase;color:#5eead4;font-weight:700}
+.kpi-val{font-size:24px;font-weight:700;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<nav>
+<a href="index.html">1. Solar &amp; Battery Sizing Calculator</a>
+<a href="appliance-wattage.html" class="active">2. Appliance Wattage &amp; Daily kWh Builder</a>
+</nav>
+<header>
+<h1>Home Appliance Wattage &amp; Daily kWh Load Calculator</h1>
+<p>Select or add your appliances to compute exact daily kWh usage, peak wattage, and monthly electricity cost.</p>
+</header>
+<div class="card">
+<div class="rate-bar">
+<label for="curr"><strong>Currency &amp; Tariff Rate:</strong></label>
+<select id="curr" onchange="recalc()">
+<option value="$|0.16">$ USD ($0.16/kWh US Avg)</option>
+<option value="£|0.24">£ GBP (£0.24/kWh UK Avg)</option>
+<option value="€|0.28">€ EUR (€0.28/kWh EU Avg)</option>
+<option value="A$|0.30">A$ AUD (A$0.30/kWh AU Avg)</option>
+<option value="|209.5"> NGN (209.5/kWh Band A)</option>
+</select>
+<input type="number" step="any" id="custom_rate" placeholder="Custom rate/kWh" style="width:140px" oninput="recalc()">
+<button type="button" class="btn-sec" onclick="addRow('Custom Appliance', 100, 1, 4)">+ Add Appliance</button>
+</div>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Appliance</th><th>Watts (W)</th><th>Qty</th><th>Hours/Day</th><th>Daily kWh</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<div class="kpi-row">
+<div class="kpi"><div class="kpi-lbl">Total Daily Energy</div><div class="kpi-val" id="tot_kwh">0.00 kWh</div></div>
+<div class="kpi"><div class="kpi-lbl">Peak Connected Load</div><div class="kpi-val" id="tot_kw">0.00 kW</div></div>
+<div class="kpi"><div class="kpi-lbl">Est. Monthly Grid Cost</div><div class="kpi-val" id="tot_cost">$0.00</div></div>
+</div>
+<div style="margin-top:18px;text-align:right">
+<button type="button" class="btn" onclick="sendToSolar()">Use These Exact Numbers in Solar Sizing Calculator &rarr;</button>
+</div>
+</div>
+</div>
+<script>
+const defaults=[
+['Inverter Refrigerator',150,1,12],
+['LED Lights (8 bulbs)',80,1,6],
+['Laptop & Wi-Fi Router',90,1,8],
+['55" LED Smart TV',120,1,4],
+['1.5HP Inverter AC',1100,1,4],
+['Water Pump / Washing Machine',750,1,1]
+];
+function addRow(name,w,q,h){
+const tr=document.createElement('tr');
+tr.innerHTML=`<td><input type="text" value="${name}" style="width:170px"></td>
+<td><input type="number" class="num w" value="${w}" oninput="recalc()"></td>
+<td><input type="number" class="num q" value="${q}" oninput="recalc()"></td>
+<td><input type="number" class="num h" value="${h}" oninput="recalc()"></td>
+<td class="row-kwh">0.00</td>
+<td><button type="button" class="btn-sec" onclick="this.closest('tr').remove();recalc()">&times;</button></td>`;
+document.getElementById('rows').appendChild(tr);
+recalc();
+}
+function recalc(){
+let totalWh=0, totalW=0;
+document.querySelectorAll('#rows tr').forEach(tr=>{
+const w=parseFloat(tr.querySelector('.w').value)||0;
+const q=parseFloat(tr.querySelector('.q').value)||0;
+const h=parseFloat(tr.querySelector('.h').value)||0;
+const wh=w*q*h;
+totalWh+=wh; totalW+=(w*q);
+tr.querySelector('.row-kwh').textContent=(wh/1000).toFixed(2);
+});
+const kwh=totalWh/1000;
+const kw=totalW/1000;
+const [sym,defRate]=document.getElementById('curr').value.split('|');
+const custom=parseFloat(document.getElementById('custom_rate').value);
+const rate=!isNaN(custom)?custom:parseFloat(defRate);
+const monthly=kwh*30*rate;
+document.getElementById('tot_kwh').textContent=kwh.toFixed(2)+' kWh';
+document.getElementById('tot_kw').textContent=kw.toFixed(2)+' kW';
+document.getElementById('tot_cost').textContent=sym+monthly.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function sendToSolar(){
+const kwh=parseFloat(document.getElementById('tot_kwh').textContent)||10;
+const kw=parseFloat(document.getElementById('tot_kw').textContent)||2.4;
+window.location.href=`index.html?kwh=${kwh.toFixed(2)}&peak=${kw.toFixed(2)}`;
+}
+defaults.forEach(d=>addRow(...d));
+</script>
+</body>
+</html>
