@@ -49,7 +49,7 @@ th{background:#f8fafc;font-size:12px;text-transform:uppercase;color:var(--muted)
 <option value="£|0.24">£ GBP (£0.24/kWh UK Avg)</option>
 <option value="€|0.28">€ EUR (€0.28/kWh EU Avg)</option>
 <option value="A$|0.30">A$ AUD (A$0.30/kWh AU Avg)</option>
-<option value="|209.5"> NGN (209.5/kWh Band A)</option>
+<option value="&#8358;|209.5">&#8358; NGN (&#8358;209.5/kWh Band A)</option>
 </select>
 <input type="number" step="any" id="custom_rate" placeholder="Custom rate/kWh" style="width:140px" oninput="recalc()">
 <button type="button" class="btn-sec" onclick="addRow('Custom Appliance', 100, 1, 4)">+ Add Appliance</button>
@@ -119,3 +119,4 @@ defaults.forEach(d=>addRow(...d));
 </script>
 </body>
 </html>
+
