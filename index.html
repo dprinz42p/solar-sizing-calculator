@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Off-Grid Solar Panel, Battery Bank &amp; Inverter Sizing Calculator</title>
+<meta name="description" content="Free engineering calculator to size your off-grid solar array (kW), 400W panels, lithium or lead-acid battery bank (kWh &amp; Ah), and inverter capacity.">
+<style>
+:root{--primary:#0f766e;--primary-dark:#115e59;--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#475569;--border:#e2e8f0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:32px 16px;line-height:1.6}
+.wrapper{max-width:860px;margin:auto}
+header{text-align:center;margin-bottom:28px}
+header h1{font-size:28px;margin:0 0 8px}
+header p{color:var(--muted);font-size:15px;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);padding:26px;border-radius:12px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(15,23,42,.05)}
+.field{margin-bottom:16px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.desc{font-size:12px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:15px;box-sizing:border-box;background:#fff}
+.region-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:99px;padding:4px 10px;font-size:11px;cursor:pointer;color:#334155;font-weight:600}
+.pill:hover{background:#e2e8f0}
+button.calc-btn{width:100%;background:var(--primary);color:#fff;border:none;padding:13px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:14px}
+.kpi.full{grid-column:1/-1;background:#0f172a;color:#f8fafc;border-color:#0f172a}
+.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#0f766e;font-weight:700}
+.kpi.full .kpi-label{color:#5eead4}
+.kpi-val{font-size:24px;font-weight:700;margin-top:4px}
+.kpi-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.full .kpi-sub{color:#cbd5e1}
+.guide{margin-top:32px;background:var(--card);padding:28px;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{background:#f8fafc}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<header>
+<h1>Off-Grid Solar Panel, Battery &amp; Inverter Sizing Calculator</h1>
+<p>Size your solar array (kW), 400W panel count, battery bank capacity (kWh &amp; Ah), and inverter rating worldwide.</p>
+</header>
+<div class="grid">
+<div class="card">
+<div class="field"><label for="daily_energy">Daily Energy Consumption (kWh/day)</label><div class="desc">Monthly utility bill kWh &divide; 30, or sum of daily appliance watt-hours.</div><input type="number" step="any" id="daily_energy" value="10" oninput="calculateSolar()"></div>
+<div class="field"><label for="peak_sun_hours">Peak Sun Hours per Day</label><div class="desc">Click a region to autofill average peak sun hours:</div><input type="number" step="any" id="peak_sun_hours" value="5.0" oninput="calculateSolar()"><div class="region-pills"><span class="pill" onclick="setSun(6.0)">US Southwest (6.0h)</span><span class="pill" onclick="setSun(3.2)">UK / N. Europe (3.2h)</span><span class="pill" onclick="setSun(5.5)">Australia (5.5h)</span><span class="pill" onclick="setSun(5.0)">West Africa (5.0h)</span></div></div>
+<div class="field"><label for="system_voltage">DC System Voltage</label><select id="system_voltage" onchange="calculateSolar()"><option value="12">12V (Small Cabins, RVs)</option><option value="24">24V (Medium Homes &amp; Shops)</option><option value="48" selected>48V (Full Homes  Recommended)</option></select></div>
+<div class="field"><label for="dod">Battery Chemistry &amp; Depth of Discharge</label><select id="dod" onchange="calculateSolar()"><option value="80" selected>Lithium LiFePO4 (80% DoD)</option><option value="50">Lead-Acid / AGM / Gel (50% DoD)</option></select></div>
+<div class="field"><label for="autonomy_days">Days of Backup Autonomy</label><input type="number" step="any" id="autonomy_days" value="1" oninput="calculateSolar()"></div>
+<div class="field"><label for="peak_load_kw">Peak Simultaneous Load (kW)</label><input type="number" step="any" id="peak_load_kw" value="2.4" oninput="calculateSolar()"></div>
+<button type="button" class="calc-btn" onclick="calculateSolar()">Recalculate System Size</button>
+</div>
+<div class="card">
+<h2 style="margin-top:0;font-size:18px">Recommended System Specifications</h2>
+<div class="kpi-grid">
+<div class="kpi full"><div class="kpi-label">Required Solar Array Size</div><div class="kpi-val" id="out_array_kw">2.22 kW</div><div class="kpi-sub" id="out_panels">6 &times; 400W Solar Panels (90% system efficiency)</div></div>
+<div class="kpi"><div class="kpi-label">Battery Bank (kWh)</div><div class="kpi-val" id="out_batt_kwh">12.50 kWh</div><div class="kpi-sub">Total nameplate storage</div></div>
+<div class="kpi"><div class="kpi-label">Battery Bank (Ah)</div><div class="kpi-val" id="out_batt_ah">260 Ah</div><div class="kpi-sub" id="out_volt_note">At 48V DC nominal</div></div>
+<div class="kpi full"><div class="kpi-label">Minimum Inverter Rating</div><div class="kpi-val" id="out_inverter_kw">3.00 kW</div><div class="kpi-sub">Includes 25% surge safety factor</div></div>
+</div>
+</div>
+</div>
+<div class="guide">
+<h2>Engineering Formulas &amp; Battery Comparison</h2>
+<ul>
+<li><strong>Solar Array (kW):</strong> (Daily kWh &divide; 0.90) &divide; Peak Sun Hours</li>
+<li><strong>Battery Bank (kWh):</strong> (Daily kWh &times; Autonomy Days) &divide; Depth of Discharge</li>
+<li><strong>Battery Bank (Ah):</strong> (Battery kWh &times; 1,000) &divide; System Voltage</li>
+<li><strong>Inverter Size (kW):</strong> Peak Simultaneous Load &times; 1.25</li>
+</ul>
+<table>
+<thead><tr><th>Battery Chemistry</th><th>Safe DoD</th><th>Cycle Life</th><th>Bank Size for 10 kWh/day</th></tr></thead>
+<tbody>
+<tr><td><strong>LiFePO4 (Lithium)</strong></td><td>80%  90%</td><td>4,000  6,000+</td><td>12.5 kWh (260 Ah @ 48V)</td></tr>
+<tr><td><strong>AGM / Gel / Lead-Acid</strong></td><td>50% max</td><td>500  1,000</td><td>20.0 kWh (417 Ah @ 48V)</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<script>
+function setSun(v){document.getElementById('peak_sun_hours').value=v;calculateSolar();}
+function calculateSolar(){
+const d=parseFloat(document.getElementById('daily_energy').value)||0;
+const s=parseFloat(document.getElementById('peak_sun_hours').value)||1;
+const v=parseFloat(document.getElementById('system_voltage').value)||48;
+const dod=(parseFloat(document.getElementById('dod').value)||80)/100;
+const a=parseFloat(document.getElementById('autonomy_days').value)||1;
+const p=parseFloat(document.getElementById('peak_load_kw').value)||0;
+const akw=(d/0.90)/s;
+const pan=Math.ceil((akw*1000)/400);
+const bkwh=(d*a)/dod;
+const bah=(bkwh*1000)/v;
+const ikw=p*1.25;
+document.getElementById('out_array_kw').textContent=akw.toFixed(2)+' kW';
+document.getElementById('out_panels').textContent=pan+' \u00d7 400W Solar Panels (90% system efficiency)';
+document.getElementById('out_batt_kwh').textContent=bkwh.toFixed(2)+' kWh';
+document.getElementById('out_batt_ah').textContent=Math.round(bah)+' Ah';
+document.getElementById('out_volt_note').textContent='At '+v+'V DC nominal';
+document.getElementById('out_inverter_kw').textContent=ikw.toFixed(2)+' kW';
+}
+calculateSolar();
+</script>
+</body>
+</html>
