@@ -1,6 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
-  <url><loc>https://github.io/</loc><priority>1.0</priority></url>
-  <url><loc>https://github.io/appliance-wattage.html</loc><priority>0.9</priority></url>
-  <url><loc>https://github.io/solar-payback.html</loc><priority>0.9</priority></url>
-</urlset>
+<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://YOUR_ORG_NAME.github.io/solar-sizing-calculator/</loc><priority>1.0</priority></url><url><loc>https://YOUR_ORG_NAME.github.io/solar-sizing-calculator/appliance-wattage.html</loc><priority>0.9</priority></url><url><loc>https://YOUR_ORG_NAME.github.io/solar-sizing-calculator/solar-payback.html</loc><priority>0.9</priority></url></urlset>
